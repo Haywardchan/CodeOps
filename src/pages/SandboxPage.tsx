@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FlaskConical, Play } from 'lucide-react';
+import { Code2, Columns2, Eye, FlaskConical, Play } from 'lucide-react';
 import type { TraceStep } from '../types/dsa';
 import { pythonEngine } from '../services/pythonEngine';
 import { PythonEditor } from '../components/editor/PythonEditor';
@@ -108,6 +108,7 @@ export const SandboxPage: React.FC = () => {
   const [selectedPreset, setSelectedPreset] = useState(PRESETS[0].id);
   const [code, setCode] = useState(PRESETS[0].code);
   const [showBits, setShowBits] = useState(false);
+  const [mobileView, setMobileView] = useState<'split' | 'editor' | 'visual'>('split');
   const [steps, setSteps] = useState<TraceStep[]>([]);
   const [stepIdx, setStepIdx] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -148,10 +149,10 @@ export const SandboxPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto flex max-w-[1520px] flex-col gap-3 px-4 py-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#0d1320] px-4 py-2.5">
+    <div className="mx-auto flex max-w-[1520px] flex-col gap-3 px-2.5 py-3 sm:px-4 sm:py-4">
+      <div className="flex flex-col gap-2.5 rounded-xl border border-slate-800 bg-[#0d1320] px-3 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4">
         <div className="flex items-center gap-2">
-          <FlaskConical className="h-4 w-4 text-sky-400" />
+          <FlaskConical className="h-4 w-4 shrink-0 text-sky-400" />
           <h1 className="text-sm font-bold text-white">Custom Python DSA Visual Sandbox</h1>
           <span className="hidden text-xs text-slate-400 md:inline">
             Paste any LeetCode Python snippet + test call to step-trace its data structures.
@@ -162,7 +163,7 @@ export const SandboxPage: React.FC = () => {
           <select
             value={selectedPreset}
             onChange={(e) => handlePresetChange(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200"
+            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-200 sm:w-auto sm:py-1.5"
           >
             {PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
@@ -185,7 +186,7 @@ export const SandboxPage: React.FC = () => {
             type="button"
             onClick={() => runTrace(code, showBits)}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+            className="ml-auto flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400 disabled:opacity-50 sm:ml-0 sm:py-1.5"
           >
             <Play className="h-3.5 w-3.5" />
             {loading ? 'Tracing...' : 'Run & Visualize'}
@@ -193,16 +194,54 @@ export const SandboxPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-12" style={{ minHeight: 'calc(100vh - 145px)' }}>
-        <div className="lg:col-span-5">
+      {/* Mobile View Switcher */}
+      <div
+        aria-label="Sandbox view switcher"
+        className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0d1320] p-1 lg:hidden"
+      >
+        {(
+          [
+            { id: 'split', label: 'Split', icon: Columns2 },
+            { id: 'editor', label: 'Code', icon: Code2 },
+            { id: 'visual', label: 'Visualizer', icon: Eye },
+          ] as const
+        ).map((item) => {
+          const Icon = item.icon;
+          const active = mobileView === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setMobileView(item.id)}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold ${
+                active ? 'border border-sky-500/40 bg-sky-500/20 text-sky-300' : 'text-slate-400'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-12" style={{ minHeight: 'calc(100vh - 155px)' }}>
+        <div
+          className={`${
+            mobileView === 'editor' || mobileView === 'split' ? 'block' : 'hidden'
+          } min-w-0 lg:col-span-5 lg:block`}
+        >
           <PythonEditor
             value={code}
             onChange={setCode}
             activeLine={steps[stepIdx]?.line ?? null}
-            minHeight="520px"
+            minHeight={mobileView === 'split' ? '230px' : '380px'}
           />
         </div>
-        <div className="lg:col-span-7">
+        <div
+          className={`${
+            mobileView === 'visual' || mobileView === 'split' ? 'block' : 'hidden'
+          } min-h-[280px] min-w-0 lg:col-span-7 lg:block`}
+        >
           <VisualizerCanvas
             steps={steps}
             currentStepIdx={stepIdx}

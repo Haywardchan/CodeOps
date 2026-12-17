@@ -15,7 +15,8 @@ export interface ProgressState {
   templatesDrilled: Record<string, number>;
 }
 
-const STORAGE_KEY = 'algoforge_progress_v1';
+const STORAGE_KEY = 'codeops_progress_v1';
+const LEGACY_STORAGE_KEY = 'algoforge_progress_v1';
 
 const DEFAULT_PROGRESS: ProgressState = {
   guidedStepsCompleted: {},
@@ -28,7 +29,8 @@ const DEFAULT_PROGRESS: ProgressState = {
 
 function loadProgress(): ProgressState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw =
+      localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<ProgressState>;
     return {

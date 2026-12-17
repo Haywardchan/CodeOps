@@ -6,7 +6,7 @@ import { PROBLEMS } from '../data/problems';
 import { getCanonicalSolution } from '../types/dsa';
 import { PYTHON_HARNESS_CODE } from '../python/harnessCore';
 
-describe('AlgoForge Curriculum & Python Execution Suite', () => {
+describe('CodeOps Curriculum & Python Execution Suite', () => {
   it('contains all 18 DSA categories and exact 75 flagship problems', () => {
     expect(CATEGORIES).toHaveLength(18);
     expect(PROBLEMS).toHaveLength(75);

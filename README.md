@@ -1,6 +1,8 @@
-# AlgoForge — Interactive LeetCode DSA Visualizer & Python Livecoding
+# CodeOps — Interactive LeetCode DSA Visualizer & Python Livecoding
 
-AlgoForge is a browser-native interactive learning platform for mastering all **18 core LeetCode Data Structures & Algorithm categories** and **75 flagship problems** using real Python 3.12 execution via Pyodide WebAssembly.
+Live Demo: https://code-ops-weld.vercel.app
+
+CodeOps is a responsive, browser-native interactive learning platform for mastering all **18 core LeetCode Data Structures & Algorithm categories** and **75 flagship problems** using real Python 3.12 execution via Pyodide WebAssembly.
 
 ## Features
 

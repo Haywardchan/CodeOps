@@ -67,14 +67,14 @@ export const RoadmapDashboard: React.FC = () => {
   const activeCategoryObj = selectedCat !== 'all' ? CATEGORY_MAP[selectedCat] : null;
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-6">
+    <div className="mx-auto max-w-[1440px] space-y-4 px-3 py-4 sm:space-y-6 sm:px-4 sm:py-6">
       {/* Hero Summary */}
-      <section className="grid gap-4 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900/90 via-[#0d1320] to-sky-950/30 p-5 md:grid-cols-4">
+      <section className="grid gap-3 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900/90 via-[#0d1320] to-sky-950/30 p-4 sm:gap-4 sm:p-5 md:grid-cols-4">
         <div className="md:col-span-2">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
-            <Sparkles className="h-3 w-3" /> Interactive Python DSA Studio
+            <Sparkles className="h-3 w-3" /> CodeOps Interactive Python DSA
           </div>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-white">
+          <h1 className="mt-2 text-xl font-bold tracking-tight text-white sm:text-2xl">
             Master All 18 LeetCode DSA Patterns Visually
           </h1>
           <p className="mt-1.5 text-sm text-slate-300">
@@ -144,11 +144,11 @@ export const RoadmapDashboard: React.FC = () => {
 
         <div className="space-y-3">
           {tiers.map(({ tier, cats }) => (
-            <div key={tier} className="flex flex-wrap items-center gap-2">
+            <div key={tier} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
               <span className="w-14 shrink-0 font-mono text-[11px] font-semibold uppercase text-slate-500">
                 Tier {tier}
               </span>
-              <div className="flex flex-1 flex-wrap gap-2">
+              <div className="no-scrollbar flex flex-1 gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                 {cats.map((cat) => {
                   const catProbs = PROBLEMS.filter((p) => p.category === cat.id);
                   const catSolved = catProbs.filter(
@@ -160,7 +160,7 @@ export const RoadmapDashboard: React.FC = () => {
                       key={cat.id}
                       type="button"
                       onClick={() => setSelectedCat(isSelected ? 'all' : cat.id)}
-                      className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
+                      className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
                         isSelected
                           ? 'border-sky-400 bg-sky-500/20 text-white shadow-[0_0_16px_rgba(56,189,248,0.2)]'
                           : 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:bg-slate-800/80'
@@ -198,8 +198,8 @@ export const RoadmapDashboard: React.FC = () => {
 
       {/* Filter Bar & 75-Problem Table */}
       <section className="rounded-2xl border border-slate-800 bg-[#0d1320] p-4">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="relative min-w-[240px] flex-1 max-w-md">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="relative w-full sm:max-w-md sm:flex-1">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
             <input
               type="text"
@@ -240,7 +240,54 @@ export const RoadmapDashboard: React.FC = () => {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Problem Cards */}
+        <div className="space-y-2 md:hidden">
+          {filteredProblems.map((p) => {
+            const gDone = Boolean(progress.guidedSolved[p.slug]);
+            const aDone = Boolean(progress.arenaSolved[p.slug]);
+            return (
+              <Link
+                key={p.slug}
+                to={`/problem/${p.slug}`}
+                className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3 active:bg-slate-800"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    {aDone ? (
+                      <Trophy className="h-4 w-4 shrink-0 text-amber-400" />
+                    ) : gDone ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                    ) : (
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-700" />
+                    )}
+                    <span className="font-mono text-xs text-slate-400">#{p.leetcodeId}</span>
+                    <span className="truncate text-sm font-semibold text-slate-100">{p.title}</span>
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${DIFF_BADGE[p.difficulty]}`}>
+                      {p.difficulty}
+                    </span>
+                    <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                      {CATEGORY_MAP[p.category].shortTitle}
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-500">
+                      {p.guidedSteps.length} steps
+                    </span>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-sky-400" />
+              </Link>
+            );
+          })}
+          {filteredProblems.length === 0 && (
+            <div className="py-10 text-center text-sm text-slate-500">
+              No problems match your current filters.
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">

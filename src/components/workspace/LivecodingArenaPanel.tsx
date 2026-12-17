@@ -162,24 +162,26 @@ export const LivecodingArenaPanel: React.FC<LivecodingArenaPanelProps> = ({
       />
 
       {/* Run & Visualize Buttons */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={() => onVisualizeUserCode(code)}
-          className="flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
+          className="flex items-center justify-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 sm:py-1.5"
         >
-          <Sparkles className="h-3.5 w-3.5" />
-          Visualize My Code
+          <Sparkles className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">Visualize My Code</span>
         </button>
 
         <button
           type="button"
           onClick={handleRunTests}
           disabled={running}
-          className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+          className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 sm:px-4 sm:py-1.5"
         >
-          <Play className="h-3.5 w-3.5" />
-          {running ? 'Running Tests...' : `Run All Tests (${problem.testCases.length})`}
+          <Play className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">
+            {running ? 'Running...' : `Run Tests (${problem.testCases.length})`}
+          </span>
         </button>
       </div>
 

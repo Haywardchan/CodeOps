@@ -4,7 +4,9 @@
   color-scheme: dark;
 }
 
+html,
 body {
+  overflow-x: hidden;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: #090d16;
   color: #e2e8f0;
@@ -18,6 +20,21 @@ code, pre, .font-mono {
 .cm-active-trace-line {
   background-color: rgba(56, 189, 248, 0.22) !important;
   border-left: 3px solid #38bdf8;
+}
+
+/* Safe-area bottom padding for notched mobile devices */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Hide scrollbars on horizontal touch chip strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Subtle dark scrollbars */

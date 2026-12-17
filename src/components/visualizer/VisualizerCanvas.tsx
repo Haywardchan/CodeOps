@@ -78,7 +78,7 @@ export const VisualizerCanvas: React.FC<VisualizerCanvasProps> = ({
             }}
             disabled={!steps.length}
             title="First step"
-            className="rounded p-1.5 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+            className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded p-1.5 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
           >
             <SkipBack className="h-4 w-4" />
           </button>
@@ -90,7 +90,7 @@ export const VisualizerCanvas: React.FC<VisualizerCanvasProps> = ({
             }}
             disabled={!steps.length || currentStepIdx <= 0}
             title="Previous step"
-            className="rounded p-1.5 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+            className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded p-1.5 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -101,7 +101,7 @@ export const VisualizerCanvas: React.FC<VisualizerCanvasProps> = ({
               setPlaying((p) => !p);
             }}
             disabled={!steps.length}
-            className="flex items-center gap-1 rounded-md bg-sky-500 px-2.5 py-1 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-40"
+            className="flex min-h-[36px] items-center gap-1 rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-40"
           >
             {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
             {playing ? 'Pause' : 'Play'}
@@ -114,7 +114,7 @@ export const VisualizerCanvas: React.FC<VisualizerCanvasProps> = ({
             }}
             disabled={!steps.length || currentStepIdx >= steps.length - 1}
             title="Next step"
-            className="rounded p-1.5 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+            className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded p-1.5 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -126,7 +126,7 @@ export const VisualizerCanvas: React.FC<VisualizerCanvasProps> = ({
             }}
             disabled={!steps.length}
             title="Last step"
-            className="rounded p-1.5 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+            className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded p-1.5 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
           >
             <SkipForward className="h-4 w-4" />
           </button>
@@ -169,9 +169,9 @@ export const VisualizerCanvas: React.FC<VisualizerCanvasProps> = ({
 
       {/* Narration Banner */}
       {step && (
-        <div className="flex items-center gap-2 border-b border-slate-800 bg-sky-950/25 px-3 py-2 text-xs text-sky-100">
-          <Sparkles className="h-3.5 w-3.5 shrink-0 text-sky-400" />
-          <span className="font-mono">{step.narration}</span>
+        <div className="flex items-start gap-2 border-b border-slate-800 bg-sky-950/25 px-3 py-2 text-xs text-sky-100">
+          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />
+          <span className="min-w-0 break-words font-mono">{step.narration}</span>
         </div>
       )}
 

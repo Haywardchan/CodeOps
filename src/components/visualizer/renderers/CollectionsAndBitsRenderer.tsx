@@ -90,7 +90,7 @@ export const BitsRenderer: React.FC<{
           <span className="w-16 font-mono text-xs text-slate-300">
             {reg.name}={reg.intVal}
           </span>
-          <div className="flex gap-0.5">
+          <div className="no-scrollbar flex max-w-full gap-0.5 overflow-x-auto">
             {reg.binary.split('').map((bit, idx) => (
               <span
                 key={idx}

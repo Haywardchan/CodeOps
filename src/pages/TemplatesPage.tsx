@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Copy,
   Dumbbell,
   Lightbulb,
@@ -23,6 +24,7 @@ export const TemplatesPage: React.FC = () => {
   const [selectedCat, setSelectedCat] = useState<DSACategoryId | 'all'>('all');
   const [activeTemplateId, setActiveTemplateId] = useState(TEMPLATES[0].id);
   const [tab, setTab] = useState<'reference' | 'drill'>('reference');
+  const [mobileListOpen, setMobileListOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   // Drill state
@@ -47,6 +49,7 @@ export const TemplatesPage: React.FC = () => {
     setAnswers({});
     setShowHints(false);
     setDrillResult(null);
+    setMobileListOpen(false);
   };
 
   const handleCopy = () => {
@@ -101,66 +104,84 @@ export const TemplatesPage: React.FC = () => {
   const relatedProblems = getProblemsByCategory(activeTemplate.category).slice(0, 4);
 
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-4 px-4 py-5 lg:grid-cols-12">
+    <div className="mx-auto grid max-w-[1440px] gap-3 px-3 py-4 sm:gap-4 sm:px-4 sm:py-5 lg:grid-cols-12">
       {/* Left Sidebar: 18 Categories + Templates */}
-      <aside className="space-y-3 rounded-2xl border border-slate-800 bg-[#0d1320] p-3.5 lg:col-span-4">
-        <div>
-          <h1 className="flex items-center gap-2 text-sm font-bold text-white">
-            <BookOpen className="h-4 w-4 text-sky-400" />
-            Python LeetCode Pattern Templates ({TEMPLATES.length})
-          </h1>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Canonical building blocks across all 18 DSA categories.
-          </p>
+      <aside className="min-w-0 space-y-3 rounded-2xl border border-slate-800 bg-[#0d1320] p-3.5 lg:col-span-4">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h1 className="flex items-center gap-2 text-sm font-bold text-white">
+              <BookOpen className="h-4 w-4 text-sky-400" />
+              Python Pattern Templates ({TEMPLATES.length})
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-400">
+              Canonical building blocks across all 18 DSA categories.
+            </p>
+          </div>
         </div>
 
-        <select
-          value={selectedCat}
-          onChange={(e) => setSelectedCat(e.target.value as any)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200"
+        {/* Mobile Collapsible Template Picker Button */}
+        <button
+          type="button"
+          onClick={() => setMobileListOpen((o) => !o)}
+          className="flex w-full items-center justify-between rounded-xl border border-sky-500/35 bg-sky-500/10 px-3 py-2 text-left text-xs font-semibold text-sky-200 lg:hidden"
         >
-          <option value="all">All 18 DSA Categories ({TEMPLATES.length})</option>
-          {CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
-        </select>
+          <span className="truncate">
+            Template: {activeTemplate.title} ({visibleTemplates.length})
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 transition-transform ${mobileListOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
 
-        <div className="max-h-[65vh] space-y-1.5 overflow-y-auto pr-1">
-          {visibleTemplates.map((t) => {
-            const drilled = progress.templatesDrilled[t.id] ?? 0;
-            const isSelected = t.id === activeTemplate.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => selectTemplate(t.id)}
-                className={`w-full rounded-xl border p-2.5 text-left transition-colors ${
-                  isSelected
-                    ? 'border-sky-400 bg-sky-500/15 text-white'
-                    : 'border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold">{t.title}</span>
-                  {drilled > 0 && (
-                    <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
-                      {drilled}x
-                    </span>
-                  )}
-                </div>
-                <div className="mt-0.5 font-mono text-[10px] text-slate-400">
-                  {CATEGORY_MAP[t.category].shortTitle} · {t.timeComplexity}
-                </div>
-              </button>
-            );
-          })}
+        <div className={`${mobileListOpen ? 'block' : 'hidden'} space-y-2.5 lg:block`}>
+          <select
+            value={selectedCat}
+            onChange={(e) => setSelectedCat(e.target.value as any)}
+            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-200 sm:py-1.5"
+          >
+            <option value="all">All 18 DSA Categories ({TEMPLATES.length})</option>
+            {CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+
+          <div className="max-h-[45vh] space-y-1.5 overflow-y-auto pr-1 lg:max-h-[65vh]">
+            {visibleTemplates.map((t) => {
+              const drilled = progress.templatesDrilled[t.id] ?? 0;
+              const isSelected = t.id === activeTemplate.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => selectTemplate(t.id)}
+                  className={`w-full rounded-xl border p-2.5 text-left transition-colors ${
+                    isSelected
+                      ? 'border-sky-400 bg-sky-500/15 text-white'
+                      : 'border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold">{t.title}</span>
+                    {drilled > 0 && (
+                      <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                        {drilled}x
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[10px] text-slate-400">
+                    {CATEGORY_MAP[t.category].shortTitle} · {t.timeComplexity}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </aside>
 
       {/* Main Template View */}
-      <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#0d1320] p-5 lg:col-span-8">
+      <section className="min-w-0 space-y-4 rounded-2xl border border-slate-800 bg-[#0d1320] p-3.5 sm:p-5 lg:col-span-8">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="rounded bg-sky-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-300">
@@ -234,13 +255,13 @@ export const TemplatesPage: React.FC = () => {
             <PythonEditor value={activeTemplate.fullCode} readOnly minHeight="240px" />
           </div>
         ) : (
-          <div className="space-y-3 rounded-xl border border-amber-500/30 bg-amber-950/10 p-4">
-            <div className="flex items-center justify-between">
+          <div className="space-y-3 rounded-xl border border-amber-500/30 bg-amber-950/10 p-3 sm:p-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold text-amber-200">
-                <Sparkles className="h-4 w-4 text-amber-400" />
-                Fill in the key invariant blanks, then verify in live Python:
+                <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
+                <span>Fill in the key invariant blanks, then verify in live Python:</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setShowHints((s) => !s)}
@@ -258,7 +279,7 @@ export const TemplatesPage: React.FC = () => {
               </div>
             </div>
 
-            <pre className="overflow-x-auto rounded-lg border border-slate-800 bg-[#0b101b] p-3 font-mono text-xs text-slate-200">
+            <pre className="max-w-full overflow-x-auto rounded-lg border border-slate-800 bg-[#0b101b] p-3 font-mono text-xs text-slate-200">
               {activeTemplate.drillCodeWithPlaceholders}
             </pre>
 
@@ -270,10 +291,13 @@ export const TemplatesPage: React.FC = () => {
                   </label>
                   <input
                     type="text"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     value={answers[b.token] ?? ''}
                     onChange={(e) => setAnswers({ ...answers, [b.token]: e.target.value })}
                     placeholder="Type Python expression..."
-                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-white focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 font-mono text-base text-white focus:border-amber-400 focus:outline-none sm:py-1.5 sm:text-xs"
                   />
                   {showHints && <p className="text-[11px] text-slate-400">{b.hint}</p>}
                 </div>

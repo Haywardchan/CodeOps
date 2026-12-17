@@ -13,13 +13,15 @@ export const App: React.FC = () => {
       <BrowserRouter>
         <div className="min-h-screen bg-[#090d16] text-slate-100">
           <Navbar />
-          <Routes>
-            <Route path="/" element={<RoadmapDashboard />} />
-            <Route path="/problem/:slug" element={<ProblemWorkspace />} />
-            <Route path="/templates" element={<TemplatesPage />} />
-            <Route path="/sandbox" element={<SandboxPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <main className="pb-20 md:pb-4">
+            <Routes>
+              <Route path="/" element={<RoadmapDashboard />} />
+              <Route path="/problem/:slug" element={<ProblemWorkspace />} />
+              <Route path="/templates" element={<TemplatesPage />} />
+              <Route path="/sandbox" element={<SandboxPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </main>
         </div>
       </BrowserRouter>
     </ProgressProvider>

@@ -204,26 +204,26 @@ export const GuidedBuilderPanel: React.FC<GuidedBuilderPanelProps> = ({
           )}
 
           {/* Action Row */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setHintLevel(1)}
-                className="flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-amber-300 hover:bg-slate-700"
+                className="flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-3 py-2 text-xs text-amber-300 hover:bg-slate-700 sm:px-2.5 sm:py-1.5"
               >
                 <Lightbulb className="h-3.5 w-3.5" /> Hint
               </button>
               <button
                 type="button"
                 onClick={handleLoadSkeleton}
-                className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-700"
+                className="rounded-md border border-slate-700 bg-slate-800 px-3 py-2 text-xs text-slate-300 hover:bg-slate-700 sm:px-2.5 sm:py-1.5"
               >
                 Skeleton
               </button>
               <button
                 type="button"
                 onClick={handleRevealStep}
-                className="flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-700"
+                className="flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-3 py-2 text-xs text-slate-300 hover:bg-slate-700 sm:px-2.5 sm:py-1.5"
               >
                 <Eye className="h-3.5 w-3.5" /> Reveal
               </button>
@@ -233,7 +233,7 @@ export const GuidedBuilderPanel: React.FC<GuidedBuilderPanelProps> = ({
               type="button"
               onClick={handleCheckStep}
               disabled={checking}
-              className="flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400 disabled:opacity-50 sm:w-auto sm:py-1.5"
             >
               {checking ? 'Validating in Python...' : 'Check Step'}
               <ChevronRight className="h-3.5 w-3.5" />

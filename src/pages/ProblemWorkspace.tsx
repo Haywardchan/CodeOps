@@ -6,7 +6,9 @@ import {
   BookOpen,
   CheckSquare,
   Code2,
+  Columns2,
   Eye,
+  FileText,
   GraduationCap,
   Play,
   Square,
@@ -24,6 +26,7 @@ import { GuidedBuilderPanel } from '../components/workspace/GuidedBuilderPanel';
 import { LivecodingArenaPanel } from '../components/workspace/LivecodingArenaPanel';
 
 type WorkspaceMode = 'watch' | 'guided' | 'arena';
+type MobilePane = 'split' | 'brief' | 'visual' | 'code';
 
 export const ProblemWorkspace: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -35,6 +38,7 @@ export const ProblemWorkspace: React.FC = () => {
 
   const { progress, toggleUmpireCheck } = useProgressStore();
   const [mode, setMode] = useState<WorkspaceMode>('watch');
+  const [mobilePane, setMobilePane] = useState<MobilePane>('split');
   const [showPatternSpoiler, setShowPatternSpoiler] = useState(false);
 
   // Visualizer trace state
@@ -93,23 +97,35 @@ export const ProblemWorkspace: React.FC = () => {
     { key: 'e', label: 'E — Evaluate Time & Space Big-O' },
   ];
 
+  const handleTraceFromCodingPane = (codeToTrace: string) => {
+    if (mobilePane === 'code' || mobilePane === 'brief') {
+      setMobilePane('split');
+    }
+    runTrace(codeToTrace, selectedTestIdx);
+  };
+
   return (
-    <div className="mx-auto flex max-w-[1600px] flex-col gap-3 px-4 py-3">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-2.5 px-2.5 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
       {/* Top Workspace Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#0d1320] px-3.5 py-2">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/"
-            className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-300 hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Roadmap
-          </Link>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs text-slate-400">#{problem.leetcodeId}</span>
-              <h1 className="text-sm font-bold text-white">{problem.title}</h1>
+      <div className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-[#0d1320] px-3 py-2.5 lg:flex-row lg:items-center lg:justify-between">
+        {/* Row 1: Back, Title, Difficulty, Prev/Next */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <Link
+              to="/"
+              aria-label="Back to Roadmap"
+              className="flex shrink-0 items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-xs text-slate-300 hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Roadmap</span>
+            </Link>
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+              <span className="shrink-0 font-mono text-xs text-slate-400">
+                #{problem.leetcodeId}
+              </span>
+              <h1 className="truncate text-sm font-bold text-white">{problem.title}</h1>
               <span
-                className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                   problem.difficulty === 'Easy'
                     ? 'bg-emerald-500/15 text-emerald-300'
                     : problem.difficulty === 'Medium'
@@ -121,48 +137,76 @@ export const ProblemWorkspace: React.FC = () => {
               </span>
             </div>
           </div>
+
+          <div className="flex shrink-0 items-center gap-1 lg:hidden">
+            <button
+              type="button"
+              disabled={!prevProblem}
+              onClick={() => prevProblem && navigate(`/problem/${prevProblem.slug}`)}
+              aria-label="Previous problem"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-xs text-slate-300 hover:text-white disabled:opacity-40"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              disabled={!nextProblem}
+              onClick={() => nextProblem && navigate(`/problem/${nextProblem.slug}`)}
+              aria-label="Next problem"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-xs text-slate-300 hover:text-white disabled:opacity-40"
+            >
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
 
         {/* Mode Switcher */}
-        <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 p-1">
+        <div className="grid w-full grid-cols-3 gap-1 rounded-lg border border-slate-800 bg-slate-900 p-1 lg:flex lg:w-auto">
           <button
             type="button"
             onClick={() => {
               setMode('watch');
               runTrace(canonicalCode, selectedTestIdx);
             }}
-            className={`flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+            className={`flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors sm:px-3 sm:py-1 sm:text-xs ${
               mode === 'watch' ? 'bg-sky-500 text-slate-950' : 'text-slate-300 hover:text-white'
             }`}
           >
-            <Eye className="h-3.5 w-3.5" /> 1. Watch Walkthrough
+            <Eye className="h-3.5 w-3.5 shrink-0" />
+            <span className="sm:hidden">Watch</span>
+            <span className="hidden sm:inline">1. Watch Walkthrough</span>
           </button>
           <button
             type="button"
             onClick={() => setMode('guided')}
-            className={`flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+            className={`flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors sm:px-3 sm:py-1 sm:text-xs ${
               mode === 'guided' ? 'bg-indigo-500 text-white' : 'text-slate-300 hover:text-white'
             }`}
           >
-            <GraduationCap className="h-3.5 w-3.5" /> 2. Teach &amp; Code
+            <GraduationCap className="h-3.5 w-3.5 shrink-0" />
+            <span className="sm:hidden">Teach &amp; Code</span>
+            <span className="hidden sm:inline">2. Teach &amp; Code</span>
           </button>
           <button
             type="button"
             onClick={() => setMode('arena')}
-            className={`flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+            className={`flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors sm:px-3 sm:py-1 sm:text-xs ${
               mode === 'arena' ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'
             }`}
           >
-            <Swords className="h-3.5 w-3.5" /> 3. Livecoding Arena
+            <Swords className="h-3.5 w-3.5 shrink-0" />
+            <span className="sm:hidden">Arena</span>
+            <span className="hidden sm:inline">3. Livecoding Arena</span>
           </button>
         </div>
 
-        {/* Prev / Next Problem */}
-        <div className="flex items-center gap-1.5">
+        {/* Desktop Prev / Next Problem */}
+        <div className="hidden items-center gap-1.5 lg:flex">
           <button
             type="button"
             disabled={!prevProblem}
             onClick={() => prevProblem && navigate(`/problem/${prevProblem.slug}`)}
+            aria-label="Previous problem"
             className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-xs text-slate-300 hover:text-white disabled:opacity-40"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -171,6 +215,7 @@ export const ProblemWorkspace: React.FC = () => {
             type="button"
             disabled={!nextProblem}
             onClick={() => nextProblem && navigate(`/problem/${nextProblem.slug}`)}
+            aria-label="Next problem"
             className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-xs text-slate-300 hover:text-white disabled:opacity-40"
           >
             <ArrowRight className="h-3.5 w-3.5" />
@@ -178,10 +223,45 @@ export const ProblemWorkspace: React.FC = () => {
         </div>
       </div>
 
+      {/* Mobile Sub-Pane Switcher */}
+      <div
+        aria-label="Workspace view switcher"
+        className="grid grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-[#0d1320] p-1 lg:hidden"
+      >
+        {(
+          [
+            { id: 'split', label: 'Split', icon: Columns2 },
+            { id: 'brief', label: 'Brief', icon: FileText },
+            { id: 'visual', label: 'Visual', icon: Eye },
+            { id: 'code', label: 'Code', icon: Code2 },
+          ] as const
+        ).map((tabItem) => {
+          const Icon = tabItem.icon;
+          const active = mobilePane === tabItem.id;
+          return (
+            <button
+              key={tabItem.id}
+              type="button"
+              onClick={() => setMobilePane(tabItem.id)}
+              className={`flex items-center justify-center gap-1 rounded-lg py-2 text-xs font-semibold transition-colors ${
+                active ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'text-slate-400'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{tabItem.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* 3-Pane Workspace */}
-      <div className="grid gap-3 lg:grid-cols-12" style={{ minHeight: 'calc(100vh - 135px)' }}>
+      <div className="grid gap-3 lg:grid-cols-12" style={{ minHeight: 'calc(100vh - 145px)' }}>
         {/* Left Pane: Problem Brief + UMPIRE */}
-        <div className="flex flex-col gap-3 overflow-y-auto rounded-xl border border-slate-800 bg-[#0d1320] p-4 lg:col-span-3">
+        <div
+          className={`${
+            mobilePane === 'brief' ? 'flex' : 'hidden'
+          } flex-col gap-3 overflow-y-auto rounded-xl border border-slate-800 bg-[#0d1320] p-3.5 sm:p-4 lg:col-span-3 lg:flex`}
+        >
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Problem Statement
@@ -191,7 +271,10 @@ export const ProblemWorkspace: React.FC = () => {
 
           <div className="space-y-2">
             {problem.examples.map((ex, i) => (
-              <div key={i} className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5 font-mono text-[11px]">
+              <div
+                key={i}
+                className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900/70 p-2.5 font-mono text-[11px]"
+              >
                 <div className="text-slate-400">
                   Input: <span className="text-slate-100">{ex.input}</span>
                 </div>
@@ -224,7 +307,9 @@ export const ProblemWorkspace: React.FC = () => {
               <span className="flex items-center gap-1.5">
                 <BookOpen className="h-3.5 w-3.5" /> Pattern &amp; Template Hint
               </span>
-              <span className="text-[11px] text-slate-400">{showPatternSpoiler ? 'Hide' : 'Reveal'}</span>
+              <span className="text-[11px] text-slate-400">
+                {showPatternSpoiler ? 'Hide' : 'Reveal'}
+              </span>
             </button>
             {showPatternSpoiler && (
               <div className="mt-2 space-y-1 text-xs text-slate-300">
@@ -257,14 +342,16 @@ export const ProblemWorkspace: React.FC = () => {
                     key={item.key}
                     type="button"
                     onClick={() => toggleUmpireCheck(problem.slug, item.key)}
-                    className="flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-[11px] text-slate-300 hover:bg-slate-800/70"
+                    className="flex w-full items-center gap-2 rounded px-1.5 py-1.5 text-left text-[11px] text-slate-300 hover:bg-slate-800/70"
                   >
                     {checked ? (
                       <CheckSquare className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                     ) : (
                       <Square className="h-3.5 w-3.5 shrink-0 text-slate-600" />
                     )}
-                    <span className={checked ? 'line-through text-slate-500' : ''}>{item.label}</span>
+                    <span className={checked ? 'line-through text-slate-500' : ''}>
+                      {item.label}
+                    </span>
                   </button>
                 );
               })}
@@ -273,10 +360,14 @@ export const ProblemWorkspace: React.FC = () => {
         </div>
 
         {/* Center Pane: Interactive Data Structure Visualizer */}
-        <div className="flex flex-col gap-2 lg:col-span-5">
-          <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#0d1320] px-3 py-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-300">Trace Input:</span>
+        <div
+          className={`${
+            mobilePane === 'visual' || mobilePane === 'split' ? 'flex' : 'hidden'
+          } min-w-0 flex-col gap-2 lg:col-span-5 lg:flex`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#0d1320] px-3 py-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <span className="shrink-0 text-xs font-semibold text-slate-300">Trace:</span>
               <select
                 value={selectedTestIdx}
                 onChange={(e) => {
@@ -284,7 +375,7 @@ export const ProblemWorkspace: React.FC = () => {
                   setSelectedTestIdx(idx);
                   runTrace(canonicalCode, idx);
                 }}
-                className="rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-xs text-slate-200"
+                className="min-w-0 flex-1 truncate rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-xs text-slate-200 sm:flex-initial"
               >
                 {problem.testCases.map((tc, idx) => (
                   <option key={tc.id} value={idx}>
@@ -296,13 +387,13 @@ export const ProblemWorkspace: React.FC = () => {
             <button
               type="button"
               onClick={() => runTrace(canonicalCode, selectedTestIdx)}
-              className="flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700"
+              className="flex shrink-0 items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-700"
             >
               <Play className="h-3 w-3 text-sky-400" /> Re-Trace
             </button>
           </div>
 
-          <div className="flex-1 min-h-[420px]">
+          <div className="min-h-[270px] flex-1 lg:min-h-[420px]">
             <VisualizerCanvas
               steps={traceSteps}
               currentStepIdx={currentStepIdx}
@@ -314,17 +405,21 @@ export const ProblemWorkspace: React.FC = () => {
         </div>
 
         {/* Right Pane: Mode-Specific Learning / Coding Area */}
-        <div className="flex flex-col rounded-xl border border-slate-800 bg-[#0d1320] p-3.5 lg:col-span-4">
+        <div
+          className={`${
+            mobilePane === 'code' || mobilePane === 'split' ? 'flex' : 'hidden'
+          } min-w-0 flex-col rounded-xl border border-slate-800 bg-[#0d1320] p-3 sm:p-3.5 lg:col-span-4 lg:flex`}
+        >
           {mode === 'watch' && (
             <div className="flex h-full flex-col gap-3 overflow-y-auto">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-sky-300">
                   <Code2 className="h-4 w-4" /> Synchronized Python Walkthrough
                 </span>
                 <button
                   type="button"
                   onClick={() => setMode('guided')}
-                  className="rounded-lg bg-indigo-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-400"
+                  className="rounded-lg bg-indigo-500 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-400"
                 >
                   Practice Step-by-Step →
                 </button>
@@ -334,7 +429,7 @@ export const ProblemWorkspace: React.FC = () => {
                 value={canonicalCode}
                 readOnly
                 activeLine={activeTraceLine}
-                minHeight="240px"
+                minHeight="200px"
               />
 
               <div className="space-y-2">
@@ -359,7 +454,7 @@ export const ProblemWorkspace: React.FC = () => {
           {mode === 'guided' && (
             <GuidedBuilderPanel
               problem={problem}
-              onCodeTraceReady={(assembled) => runTrace(assembled, selectedTestIdx)}
+              onCodeTraceReady={handleTraceFromCodingPane}
             />
           )}
 
@@ -367,7 +462,7 @@ export const ProblemWorkspace: React.FC = () => {
             <LivecodingArenaPanel
               problem={problem}
               activeTraceLine={activeTraceLine}
-              onVisualizeUserCode={(userCode) => runTrace(userCode, selectedTestIdx)}
+              onVisualizeUserCode={handleTraceFromCodingPane}
             />
           )}
         </div>
